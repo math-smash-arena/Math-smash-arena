@@ -163,7 +163,7 @@ function abilityOne(){
    // Le signe commence entièrement au-dessus de l'écran.
    y:-halfH-30,
    startY:-halfH-30,
-   targetY:365-halfH,
+   targetY:415-halfH,
    phase:0,
    phaseStart:performance.now(),
    hitDone:false
@@ -343,9 +343,9 @@ function draw(){
 
  // Décor
  ctx.fillStyle="#b9ed91";
- ctx.fillRect(0,365,900,50);
+ ctx.fillRect(0,415,900,35);
  ctx.fillStyle="#55a65b";
- ctx.fillRect(0,405,900,45);
+ ctx.fillRect(0,435,900,15);
 
  // Plateformes
  for(const p of platforms){
@@ -390,7 +390,7 @@ function draw(){
    // reste exactement posé sur le sol pendant toute la rotation.
    const centerY=plusAttack.phase===0
      ? plusAttack.y
-     : 365-rotatedHalfH;
+     : 415-rotatedHalfH;
    const baselineOffset=(glyph.actualBoundingBoxAscent-glyph.actualBoundingBoxDescent)/2;
    ctx.translate(plusAttack.x,centerY);
    ctx.rotate(angle);

@@ -139,10 +139,13 @@ function abilityOne(){
  if(abilityCooldown>0 || gameOver || plusAttack)return;
  abilityCooldown=100;
  plusAttack={
-   x:enemy.x+enemy.w/2,
-   y:enemy.y-280,
+   x:player.x+player.w/2,
+   y:-40,
+   startY:-40,
+   targetY:player.y+player.h,
    phase:0,
-   timer:0
+   phaseStart:performance.now(),
+   hitDone:false
  };
  message("+ Le signe tombe !");
 }
@@ -222,10 +225,13 @@ function update(){
  if(gameOver)return;
 
  player.vx=0;
- if(keys.left){player.vx=-4;player.face=-1;}
- if(keys.right){player.vx=4;player.face=1;}
- player.x+=player.vx;
- moveFighter(player);
+ // Steve reste immobile pendant la capacité 1 pour garder le signe aligné.
+ if(!plusAttack){
+   if(keys.left){player.vx=-4;player.face=-1;}
+   if(keys.right){player.vx=4;player.face=1;}
+   player.x+=player.vx;
+   moveFighter(player);
+ }
 
  if(attackCooldown>0)attackCooldown--;
  if(abilityCooldown>0)abilityCooldown--;
@@ -242,34 +248,30 @@ function update(){
    }
  }
 
- // Capacité 1 : le + tombe, se retourne en ×,
- // puis piège et frappe l'ennemi.
+ // Chaque étape de la capacité dure au minimum 2 secondes.
  if(plusAttack){
-   plusAttack.timer++;
-   plusAttack.x=enemy.x+enemy.w/2;
+   const now=performance.now();
+   const elapsed=now-plusAttack.phaseStart;
    if(plusAttack.phase===0){
-     plusAttack.y+=18;
-     if(plusAttack.y>=enemy.y+enemy.h/2){
-       plusAttack.y=enemy.y+enemy.h/2;
+     const progress=Math.min(1,elapsed/2000);
+     plusAttack.y=plusAttack.startY+
+       (plusAttack.targetY-plusAttack.startY)*progress;
+     if(progress>=1){
        plusAttack.phase=1;
-       plusAttack.timer=0;
+       plusAttack.phaseStart=now;
+       message("× L'ennemi est emprisonné !");
      }
    }else if(plusAttack.phase===1){
-     if(plusAttack.timer>35){
+     if(elapsed>=2000){
        plusAttack.phase=2;
-       plusAttack.timer=0;
+       plusAttack.phaseStart=now;
+       if(enemy.alive && !plusAttack.hitDone){
+         damageEnemy(20);
+         plusAttack.hitDone=true;
+       }
+       message("× EXPLOSION !");
      }
-   }else if(plusAttack.phase===2){
-     const hit={
-       x:enemy.x-35,y:enemy.y-35,
-       w:enemy.w+70,h:enemy.h+70
-     };
-     if(enemy.alive && overlap(hit,enemy)){
-       damageEnemy(20);
-       message("× Explosion ! 20 dégâts !");
-     }else{
-       message("× Explosion !");
-     }
+   }else if(plusAttack.phase===2 && elapsed>=2000){
      plusAttack=null;
    }
  }
@@ -341,7 +343,7 @@ function draw(){
 
  if(plusAttack){
    ctx.save();
-   // Cage visible devant l'ennemi pendant qu'il est emprisonné.
+   // Cage devant l'ennemi pendant l'emprisonnement et l'explosion.
    if(plusAttack.phase>=1){
      ctx.strokeStyle="#ffe13b";
      ctx.lineWidth=12;
@@ -355,15 +357,25 @@ function draw(){
      ctx.lineTo(enemy.x+enemy.w+18,enemy.y+38);
      ctx.stroke();
    }
-   // Le signe est dessiné après les personnages : il passe au premier plan.
-   ctx.translate(plusAttack.x,plusAttack.y);
+   // Le signe passe devant les personnages ; sa pointe basse rejoint Steve.
    ctx.fillStyle="#ffe13b";
    ctx.font="bold 500px Arial";
    ctx.textAlign="center";
-   ctx.textBaseline="middle";
+   ctx.textBaseline="alphabetic";
    ctx.shadowColor="#ffb300";
    ctx.shadowBlur=28;
-   ctx.fillText(plusAttack.phase===0?"+":"×",0,0);
+   ctx.fillText(plusAttack.phase===0?"+":"×",plusAttack.x,plusAttack.y);
+   // Onde d'explosion animée pendant les 2 secondes finales.
+   if(plusAttack.phase===2){
+     const progress=Math.min(1,(performance.now()-plusAttack.phaseStart)/2000);
+     ctx.beginPath();
+     ctx.arc(enemy.x+enemy.w/2,enemy.y+enemy.h/2,25+progress*150,0,Math.PI*2);
+     ctx.strokeStyle="#ffb52e";
+     ctx.lineWidth=18*(1-progress)+3;
+     ctx.shadowColor="#ff7b00";
+     ctx.shadowBlur=30;
+     ctx.stroke();
+   }
    ctx.restore();
  }
 

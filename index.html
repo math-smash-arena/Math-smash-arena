@@ -32,6 +32,21 @@ button{
 button:active{background:#ffcf55}
 .special{background:#ffdc55}
 #message{min-height:25px;color:#ffe36b;font-weight:bold}
+
+/* Mise en page compacte pour jouer sur téléphone en paysage. */
+@media (orientation:landscape) and (max-height:600px){
+  h1{font-size:18px;margin:4px}
+  .info{margin:3px;gap:6px}
+  .health{font-size:13px}
+  #arena{
+    width:min(calc(100vw - 16px),120dvh);
+    height:auto;
+    max-height:60dvh;
+  }
+  .controls{margin:4px auto;gap:5px}
+  button{padding:7px 12px;font-size:14px;border-radius:8px}
+  #message{min-height:18px;font-size:13px}
+}
 </style>
 </head>
 <body>

@@ -158,7 +158,8 @@ function abilityOne(){
  const glyph=ctx.measureText("+");
  const halfH=(glyph.actualBoundingBoxAscent+glyph.actualBoundingBoxDescent)/2;
  plusAttack={
-   x:enemy.x+enemy.w/2,
+   // Le signe tombe devant Steve, dans la direction où il regarde.
+   x:Math.max(250,Math.min(650,player.x+player.w/2+player.face*260)),
    // Le signe commence entièrement au-dessus de l'écran.
    y:-halfH-30,
    startY:-halfH-30,

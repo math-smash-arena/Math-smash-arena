@@ -369,8 +369,12 @@ function draw(){
    const glyph=ctx.measureText("+");
    const halfW=glyph.width/2;
    const halfH=(glyph.actualBoundingBoxAscent+glyph.actualBoundingBoxDescent)/2;
-   const turnProgress=plusAttack.phase===0?0:
-     Math.min(1,(performance.now()-plusAttack.phaseStart)/700);
+   // La rotation commence seulement après l'arrivée au sol.
+   // Elle dure 2 secondes, puis le signe reste incliné en ×.
+   const rotationTime=plusAttack.phase===1
+     ? Math.min(1,(performance.now()-plusAttack.phaseStart)/2000)
+     : plusAttack.phase===2?1:0;
+   const turnProgress=rotationTime*rotationTime*(3-2*rotationTime);
    const angle=turnProgress*Math.PI/4;
    const rotatedHalfH=Math.abs(Math.sin(angle))*halfW+
      Math.abs(Math.cos(angle))*halfH;

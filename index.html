@@ -141,7 +141,7 @@ function damagePlayer(amount){
 }
 
 function attack(){
- if(attackCooldown>0 || gameOver)return;
+ if(attackCooldown>0 || gameOver || plusAttack)return;
  attackCooldown=35;
  const target={x:player.x+player.face*35,y:player.y+10,w:55,h:45};
  if(enemy.alive && overlap(target,enemy)){
@@ -153,13 +153,19 @@ function attack(){
 }
 
 function abilityOne(){
- if(abilityCooldown>0 || gameOver || plusAttack)return;
+ if(abilityCooldown>0 || gameOver || plusAttack || !enemy.alive)return;
+ if(enemyCopy){
+   message("Attends la fin de la capacité 2 !");
+   return;
+ }
  abilityCooldown=100;
+ keys.left=false;
+ keys.right=false;
  // Le + est dessiné en géométrie vectorielle : sa taille et son contact
  // avec le sol ne dépendent plus des métriques d'une police.
  plusAttack={
    // Le signe tombe juste devant l'ennemi, côté Steve.
-   x:Math.max(250,Math.min(650,enemy.x-90)),
+   x:enemy.x-110,
    y:-280,
    startY:-280,
    targetY:165,
@@ -172,6 +178,10 @@ function abilityOne(){
 
 function abilityTwo(){
  if(abilityCooldown>0 || gameOver || !enemy.alive)return;
+ if(plusAttack){
+   message("Attends la fin de la capacité 1 !");
+   return;
+ }
  if(enemyCopy)return;
  abilityCooldown=150;
 
@@ -198,10 +208,10 @@ function bindButton(id,down,up){
  });
 }
 
-bindButton("left",()=>keys.left=true,()=>keys.left=false);
-bindButton("right",()=>keys.right=true,()=>keys.right=false);
+bindButton("left",()=>{if(!plusAttack)keys.left=true;},()=>keys.left=false);
+bindButton("right",()=>{if(!plusAttack)keys.right=true;},()=>keys.right=false);
 bindButton("jump",()=>{
- if(player.grounded && !gameOver){
+ if(player.grounded && !gameOver && !plusAttack){
    player.vy=-12;player.grounded=false;
  }
 });
@@ -210,9 +220,9 @@ document.getElementById("ability1").onclick=abilityOne;
 document.getElementById("ability2").onclick=abilityTwo;
 
 document.addEventListener("keydown",e=>{
- if(e.key==="ArrowLeft" || e.key==="q")keys.left=true;
- if(e.key==="ArrowRight" || e.key==="d")keys.right=true;
- if(e.key===" " && player.grounded){
+ if(!plusAttack && (e.key==="ArrowLeft" || e.key==="q"))keys.left=true;
+ if(!plusAttack && (e.key==="ArrowRight" || e.key==="d"))keys.right=true;
+ if(e.key===" " && player.grounded && !plusAttack){
    player.vy=-12;player.grounded=false;
  }
  if(e.key==="j")attack();
@@ -282,6 +292,8 @@ function update(){
 
  // Chaque étape de la capacité dure au minimum 2 secondes.
  if(plusAttack){
+   keys.left=false;
+   keys.right=false;
    const now=performance.now();
    const elapsed=now-plusAttack.phaseStart;
    if(plusAttack.phase===0){
@@ -367,7 +379,8 @@ function draw(){
  }
 
  drawFighter(player,"#2875cf","STEVE");
- if(enemy.alive)drawFighter(enemy,"#d44c4c","ENNEMI");
+ if(enemy.alive && !(plusAttack && plusAttack.phase===1))
+   drawFighter(enemy,"#d44c4c","ENNEMI");
 
  if(enemyCopy){
    ctx.globalAlpha=0.55;
@@ -419,6 +432,8 @@ function draw(){
    if(plusAttack.phase===1 && enemy.alive){
      drawFighter(enemy,"#d44c4c","ENNEMI");
    }
+   // Steve reste visible au premier plan pendant toute la capacité.
+   drawFighter(player,"#2875cf","STEVE");
  }
 
  if(gameOver || !enemy.alive){

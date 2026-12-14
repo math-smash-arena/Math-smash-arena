@@ -154,15 +154,11 @@ function abilityOne(){
  if(abilityCooldown>0 || gameOver || plusAttack)return;
  abilityCooldown=100;
  plusAttack={
-   // Le signe tombe du côté extérieur de l'ennemi,
-   // à l'opposé de Steve, pour ne pas recouvrir le joueur.
-   x:Math.max(180,Math.min(720,
-     enemy.x+enemy.w/2+
-     Math.sign(enemy.x+enemy.w/2-(player.x+player.w/2))*180
-   )),
+   // Le signe tombe directement sur l'ennemi.
+   x:enemy.x+enemy.w/2,
    y:-40,
    startY:-40,
-   targetY:enemy.y+enemy.h,
+   targetY:415,
    phase:0,
    phaseStart:performance.now(),
    hitDone:false
@@ -279,7 +275,7 @@ function update(){
      if(progress>=1){
        plusAttack.phase=1;
        plusAttack.phaseStart=now;
-       message("× L'ennemi est emprisonné !");
+       message("Le + pivote vers la droite et emprisonne l'ennemi !");
      }
    }else if(plusAttack.phase===1){
      if(elapsed>=2000){
@@ -363,15 +359,30 @@ function draw(){
 
  if(plusAttack){
    ctx.save();
-   // Le signe × géant représente directement l'emprisonnement.
-   // Le signe passe devant les personnages ; sa pointe basse rejoint Steve.
+   // Le même + tombe jusqu'au sol puis pivote réellement de 45° vers la droite.
    ctx.fillStyle="#ffe13b";
    ctx.font="bold 620px Arial";
    ctx.textAlign="center";
    ctx.textBaseline="alphabetic";
    ctx.shadowColor="#ffb300";
    ctx.shadowBlur=28;
-   ctx.fillText(plusAttack.phase===0?"+":"×",plusAttack.x,plusAttack.y);
+   const glyph=ctx.measureText("+");
+   const halfW=glyph.width/2;
+   const halfH=(glyph.actualBoundingBoxAscent+glyph.actualBoundingBoxDescent)/2;
+   const turnProgress=plusAttack.phase===0?0:
+     Math.min(1,(performance.now()-plusAttack.phaseStart)/700);
+   const angle=turnProgress*Math.PI/4;
+   const rotatedHalfH=Math.abs(Math.sin(angle))*halfW+
+     Math.abs(Math.cos(angle))*halfH;
+   const centerY=plusAttack.phase===0
+     ? plusAttack.y-rotatedHalfH
+     : plusAttack.targetY-rotatedHalfH;
+   const baselineOffset=(glyph.actualBoundingBoxAscent-glyph.actualBoundingBoxDescent)/2;
+   ctx.translate(plusAttack.x,centerY);
+   ctx.rotate(angle);
+   ctx.fillText("+",0,baselineOffset);
+   ctx.rotate(-angle);
+   ctx.translate(-plusAttack.x,-centerY);
    // Onde d'explosion animée pendant les 2 secondes finales.
    if(plusAttack.phase===2){
      const progress=Math.min(1,(performance.now()-plusAttack.phaseStart)/2000);

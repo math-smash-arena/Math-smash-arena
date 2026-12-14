@@ -139,10 +139,11 @@ function abilityOne(){
  if(abilityCooldown>0 || gameOver || plusAttack)return;
  abilityCooldown=100;
  plusAttack={
-   x:player.x+player.w/2,
+   // Le signe vise le centre de l'ennemi, pas Steve.
+   x:enemy.x+enemy.w/2,
    y:-40,
    startY:-40,
-   targetY:player.y+player.h,
+   targetY:enemy.y+enemy.h,
    phase:0,
    phaseStart:performance.now(),
    hitDone:false

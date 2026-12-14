@@ -140,7 +140,7 @@ function abilityOne(){
  abilityCooldown=100;
  plusAttack={
    x:enemy.x+enemy.w/2,
-   y:enemy.y+enemy.h/2,
+   y:enemy.y-120,
    phase:0,
    timer:0
  };
@@ -231,7 +231,7 @@ function update(){
  if(abilityCooldown>0)abilityCooldown--;
 
  // L'ennemi avance vers Steve.
- if(enemy.alive && !enemyCopy){
+ if(enemy.alive && !enemyCopy && !plusAttack){
    const direction=player.x-enemy.x;
    if(Math.abs(direction)>55){
      enemy.x+=Math.sign(direction)*1.3;
@@ -247,9 +247,10 @@ function update(){
  if(plusAttack){
    plusAttack.timer++;
    plusAttack.x=enemy.x+enemy.w/2;
-   plusAttack.y=enemy.y+enemy.h/2;
    if(plusAttack.phase===0){
-     if(plusAttack.timer>20){
+     plusAttack.y+=9;
+     if(plusAttack.y>=enemy.y+72){
+       plusAttack.y=enemy.y+72;
        plusAttack.phase=1;
        plusAttack.timer=0;
      }
@@ -260,8 +261,8 @@ function update(){
      }
    }else if(plusAttack.phase===2){
      const hit={
-       x:plusAttack.x-65,y:plusAttack.y-65,
-       w:130,h:130
+       x:plusAttack.x-95,y:plusAttack.y-105,
+       w:190,h:180
      };
      if(enemy.alive && overlap(hit,enemy)){
        damageEnemy(20);
@@ -342,7 +343,7 @@ function draw(){
    ctx.save();
    ctx.translate(plusAttack.x,plusAttack.y);
    ctx.fillStyle="#ffe13b";
-   ctx.font="bold 110px Arial";
+   ctx.font="bold 180px Arial";
    ctx.textAlign="center";
    ctx.fillText(plusAttack.phase===0?"+":"×",0,0);
    ctx.restore();

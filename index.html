@@ -153,12 +153,16 @@ function attack(){
 function abilityOne(){
  if(abilityCooldown>0 || gameOver || plusAttack)return;
  abilityCooldown=100;
+ // Mesure réelle du gros signe pour placer son centre correctement.
+ ctx.font="bold 620px Arial";
+ const glyph=ctx.measureText("+");
+ const halfH=(glyph.actualBoundingBoxAscent+glyph.actualBoundingBoxDescent)/2;
  plusAttack={
-   // Le signe tombe directement sur l'ennemi.
    x:enemy.x+enemy.w/2,
-   y:-40,
-   startY:-40,
-   targetY:415,
+   // Le signe commence entièrement au-dessus de l'écran.
+   y:-halfH-30,
+   startY:-halfH-30,
+   targetY:415-halfH,
    phase:0,
    phaseStart:performance.now(),
    hitDone:false
@@ -269,9 +273,11 @@ function update(){
    const now=performance.now();
    const elapsed=now-plusAttack.phaseStart;
    if(plusAttack.phase===0){
-     const progress=Math.min(1,elapsed/2000);
+     const progress=Math.min(1,elapsed/2200);
+     // Accélération progressive : le + prend de la vitesse en tombant.
+     const fallProgress=progress*progress;
      plusAttack.y=plusAttack.startY+
-       (plusAttack.targetY-plusAttack.startY)*progress;
+       (plusAttack.targetY-plusAttack.startY)*fallProgress;
      if(progress>=1){
        plusAttack.phase=1;
        plusAttack.phaseStart=now;
@@ -378,9 +384,12 @@ function draw(){
    const angle=turnProgress*Math.PI/4;
    const rotatedHalfH=Math.abs(Math.sin(angle))*halfW+
      Math.abs(Math.cos(angle))*halfH;
+   // Pendant la chute, y est le centre réel du signe.
+   // Après l'atterrissage, on ajuste le centre pour que le bas du signe
+   // reste exactement posé sur le sol pendant toute la rotation.
    const centerY=plusAttack.phase===0
-     ? plusAttack.y-rotatedHalfH
-     : plusAttack.targetY-rotatedHalfH;
+     ? plusAttack.y
+     : 415-rotatedHalfH;
    const baselineOffset=(glyph.actualBoundingBoxAscent-glyph.actualBoundingBoxDescent)/2;
    ctx.translate(plusAttack.x,centerY);
    ctx.rotate(angle);

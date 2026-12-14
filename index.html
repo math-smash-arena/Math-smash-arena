@@ -1,0 +1,369 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Math Smash Arena</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;background:#172033;color:white;
+  font-family:Arial,sans-serif;text-align:center;
+  overflow:hidden;touch-action:manipulation
+}
+h1{font-size:25px;margin:12px}
+#arena{
+  display:block;width:100%;max-width:900px;
+  height:auto;margin:auto;background:#8bd5ff;
+  border:4px solid white
+}
+.info{display:flex;justify-content:space-around;gap:8px;margin:8px}
+.health{font-weight:bold;font-size:15px}
+.controls{
+  max-width:650px;margin:10px auto;
+  display:flex;justify-content:center;flex-wrap:wrap;gap:8px
+}
+button{
+  border:0;border-radius:12px;padding:14px 17px;
+  font-size:17px;font-weight:bold;background:#f4f4f4;
+  color:#172033;touch-action:none
+}
+button:active{background:#ffcf55}
+.special{background:#ffdc55}
+#message{min-height:25px;color:#ffe36b;font-weight:bold}
+</style>
+</head>
+<body>
+
+<h1>⚔️ MATH SMASH ARENA ⚔️</h1>
+
+<div class="info">
+  <div class="health">STEVE : <span id="ph">100</span> PV</div>
+  <div class="health">ENNEMI : <span id="eh">100</span> PV</div>
+</div>
+
+<canvas id="arena" width="900" height="450"></canvas>
+
+<div id="message">Bats-toi !</div>
+
+<div class="controls">
+  <button id="left">◀</button>
+  <button id="jump">SAUT ↑</button>
+  <button id="right">▶</button>
+  <button id="attack">÷ ATTAQUE</button>
+</div>
+
+<div class="controls">
+  <button class="special" id="ability1">+ CAPACITÉ 1</button>
+  <button class="special" id="ability2">× CAPACITÉ 2</button>
+</div>
+
+<script>
+const canvas=document.getElementById("arena");
+const ctx=canvas.getContext("2d");
+
+const player={
+ x:150,y:300,w:42,h:65,
+ vx:0,vy:0,hp:100,
+ grounded:false,face:1
+};
+
+const enemy={
+ x:700,y:300,w:42,h:65,
+ hp:100,alive:true
+};
+
+let keys={left:false,right:false};
+let attackCooldown=0;
+let abilityCooldown=0;
+let enemyCopy=null;
+let plusAttack=null;
+let gameOver=false;
+
+const platforms=[
+ {x:0,y:415,w:900,h:35},
+ {x:150,y:315,w:190,h:15},
+ {x:560,y:315,w:190,h:15},
+ {x:355,y:235,w:190,h:15}
+];
+
+function message(t){
+ document.getElementById("message").textContent=t;
+}
+
+function updateHealth(){
+ document.getElementById("ph").textContent=player.hp;
+ document.getElementById("eh").textContent=enemy.hp;
+}
+
+function overlap(a,b){
+ return a.x<b.x+b.w && a.x+a.w>b.x &&
+        a.y<b.y+b.h && a.y+a.h>b.y;
+}
+
+function damageEnemy(amount){
+ if(enemy.hp<=0)return;
+ enemy.hp=Math.max(0,enemy.hp-amount);
+ updateHealth();
+ if(enemy.hp===0){
+   enemy.alive=false;
+   enemyCopy=null;
+   message("Victoire ! 🏆");
+ }
+}
+
+function damagePlayer(amount){
+ if(player.hp<=0)return;
+ player.hp=Math.max(0,player.hp-amount);
+ updateHealth();
+ if(player.hp===0){
+   gameOver=true;
+   message("Défaite ! Réessaie.");
+ }
+}
+
+function attack(){
+ if(attackCooldown>0 || gameOver)return;
+ attackCooldown=35;
+ const target={x:player.x+player.face*35,y:player.y+10,w:55,h:45};
+ if(enemy.alive && overlap(target,enemy)){
+   damageEnemy(8);
+   message("÷ Division : 8 dégâts !");
+ }else{
+   message("÷ Attaque !");
+ }
+}
+
+function abilityOne(){
+ if(abilityCooldown>0 || gameOver || plusAttack)return;
+ abilityCooldown=100;
+ plusAttack={
+   x:player.x+player.face*30,
+   y:player.y-15,
+   phase:0,
+   timer:0
+ };
+ message("+ Le signe tombe !");
+}
+
+function abilityTwo(){
+ if(abilityCooldown>0 || gameOver || !enemy.alive)return;
+ if(enemyCopy)return;
+ abilityCooldown=150;
+
+ // L'ennemi est multiplié par 2 :
+ // une copie de l'ennemi apparaît.
+ enemyCopy={
+   x:enemy.x+65,y:enemy.y,
+   w:enemy.w,h:enemy.h,
+   timer:0
+ };
+ message("× L'ennemi est multiplié par 2 !");
+}
+
+function bindButton(id,down,up){
+ const b=document.getElementById(id);
+ b.addEventListener("pointerdown",e=>{
+   e.preventDefault();down();
+ });
+ b.addEventListener("pointerup",e=>{
+   e.preventDefault();if(up)up();
+ });
+ b.addEventListener("pointerleave",()=>{
+   if(up)up();
+ });
+}
+
+bindButton("left",()=>keys.left=true,()=>keys.left=false);
+bindButton("right",()=>keys.right=true,()=>keys.right=false);
+bindButton("jump",()=>{
+ if(player.grounded && !gameOver){
+   player.vy=-12;player.grounded=false;
+ }
+});
+document.getElementById("attack").onclick=attack;
+document.getElementById("ability1").onclick=abilityOne;
+document.getElementById("ability2").onclick=abilityTwo;
+
+document.addEventListener("keydown",e=>{
+ if(e.key==="ArrowLeft" || e.key==="q")keys.left=true;
+ if(e.key==="ArrowRight" || e.key==="d")keys.right=true;
+ if(e.key===" " && player.grounded){
+   player.vy=-12;player.grounded=false;
+ }
+ if(e.key==="j")attack();
+ if(e.key==="k")abilityOne();
+ if(e.key==="l")abilityTwo();
+});
+document.addEventListener("keyup",e=>{
+ if(e.key==="ArrowLeft" || e.key==="q")keys.left=false;
+ if(e.key==="ArrowRight" || e.key==="d")keys.right=false;
+});
+
+function moveFighter(p){
+ p.y+=p.vy;
+ p.vy+=0.55;
+ p.grounded=false;
+
+ for(const plat of platforms){
+   if(p.vy>=0 &&
+      p.x+p.w>plat.x && p.x<plat.x+plat.w &&
+      p.y+p.h>=plat.y && p.y+p.h-p.vy<=plat.y){
+     p.y=plat.y-p.h;
+     p.vy=0;
+     p.grounded=true;
+   }
+ }
+ p.x=Math.max(0,Math.min(900-p.w,p.x));
+}
+
+function update(){
+ if(gameOver)return;
+
+ player.vx=0;
+ if(keys.left){player.vx=-4;player.face=-1;}
+ if(keys.right){player.vx=4;player.face=1;}
+ player.x+=player.vx;
+ moveFighter(player);
+
+ if(attackCooldown>0)attackCooldown--;
+ if(abilityCooldown>0)abilityCooldown--;
+
+ // L'ennemi avance vers Steve.
+ if(enemy.alive && !enemyCopy){
+   const direction=player.x-enemy.x;
+   if(Math.abs(direction)>55){
+     enemy.x+=Math.sign(direction)*1.3;
+   }
+   if(Math.abs(direction)<65 && Math.random()<0.012){
+     damagePlayer(4);
+     message("L'ennemi attaque !");
+   }
+ }
+
+ // Capacité 1 : le + tombe, se retourne en ×,
+ // puis piège et frappe l'ennemi.
+ if(plusAttack){
+   plusAttack.timer++;
+   if(plusAttack.phase===0){
+     plusAttack.y+=5;
+     if(plusAttack.timer>20){
+       plusAttack.phase=1;
+       plusAttack.timer=0;
+     }
+   }else if(plusAttack.phase===1){
+     if(plusAttack.timer>15){
+       plusAttack.phase=2;
+       plusAttack.timer=0;
+     }
+   }else if(plusAttack.phase===2){
+     const hit={
+       x:plusAttack.x-30,y:plusAttack.y-10,
+       w:100,h:90
+     };
+     if(enemy.alive && overlap(hit,enemy)){
+       damageEnemy(20);
+       message("× Explosion ! 20 dégâts !");
+     }else{
+       message("× Explosion !");
+     }
+     plusAttack=null;
+   }
+ }
+
+ // La copie de l'ennemi attaque l'original.
+ if(enemyCopy){
+   enemyCopy.timer++;
+   enemyCopy.x+=(enemy.x-enemyCopy.x)*0.12;
+   if(enemyCopy.timer>45){
+     damageEnemy(5);
+     enemyCopy=null;
+     message("La copie attaque son original : 5 dégâts !");
+   }
+ }
+}
+
+function drawFighter(p,color,name){
+ ctx.fillStyle=color;
+ // Corps
+ ctx.fillRect(p.x+5,p.y+22,32,28);
+ // Tête
+ ctx.fillStyle="#f1c49b";
+ ctx.fillRect(p.x+6,p.y,30,25);
+ // Cheveux
+ ctx.fillStyle=name==="STEVE"?"#513622":"#292929";
+ ctx.fillRect(p.x+6,p.y,30,7);
+ // Yeux
+ ctx.fillStyle="#222";
+ ctx.fillRect(p.x+12,p.y+11,4,4);
+ ctx.fillRect(p.x+27,p.y+11,4,4);
+ // Jambes
+ ctx.fillStyle="#303b68";
+ ctx.fillRect(p.x+7,p.y+50,12,15);
+ ctx.fillRect(p.x+24,p.y+50,12,15);
+ ctx.fillStyle="white";
+ ctx.font="bold 12px Arial";
+ ctx.fillText(name,p.x-4,p.y-8);
+}
+
+function draw(){
+ ctx.clearRect(0,0,900,450);
+
+ // Ciel
+ ctx.fillStyle="#8bd5ff";
+ ctx.fillRect(0,0,900,450);
+
+ // Décor
+ ctx.fillStyle="#b9ed91";
+ ctx.fillRect(0,365,900,50);
+ ctx.fillStyle="#55a65b";
+ ctx.fillRect(0,405,900,45);
+
+ // Plateformes
+ for(const p of platforms){
+   ctx.fillStyle="#79543c";
+   ctx.fillRect(p.x,p.y,p.w,p.h);
+   ctx.fillStyle="#55b95c";
+   ctx.fillRect(p.x,p.y,p.w,5);
+ }
+
+ drawFighter(player,"#2875cf","STEVE");
+ if(enemy.alive)drawFighter(enemy,"#d44c4c","ENNEMI");
+
+ if(enemyCopy){
+   ctx.globalAlpha=0.55;
+   drawFighter(enemyCopy,"#d44c4c","COPIE");
+   ctx.globalAlpha=1;
+ }
+
+ if(plusAttack){
+   ctx.save();
+   ctx.translate(plusAttack.x,plusAttack.y);
+   ctx.fillStyle="#ffe13b";
+   ctx.font="bold 60px Arial";
+   ctx.textAlign="center";
+   ctx.fillText(plusAttack.phase===0?"+":"×",0,0);
+   ctx.restore();
+ }
+
+ if(gameOver || !enemy.alive){
+   ctx.fillStyle="rgba(0,0,0,0.5)";
+   ctx.fillRect(0,0,900,450);
+   ctx.fillStyle="white";
+   ctx.font="bold 45px Arial";
+   ctx.textAlign="center";
+   ctx.fillText(gameOver?"DÉFAITE":"VICTOIRE !",450,220);
+ }
+}
+
+function loop(){
+ update();
+ draw();
+ requestAnimationFrame(loop);
+}
+updateHealth();
+loop();
+</script>
+</body>
+</html>

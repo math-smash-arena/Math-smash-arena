@@ -164,9 +164,9 @@ function abilityOne(){
  // Le + est dessiné en géométrie vectorielle : sa taille et son contact
  // avec le sol ne dépendent plus des métriques d'une police.
  plusAttack={
-   // Le signe tombe du côté opposé à Steve pour que son extrémité
-   // ne le touche pas. L'ennemi reste sous la branche basse du ×.
-   x:enemy.x+(player.x<enemy.x?150:-150),
+   // Steve est normalement à gauche : le signe tombe nettement à droite
+   // de l'ennemi, pour que la pointe gauche du × ne touche pas Steve.
+   x:enemy.x+180,
    y:-280,
    startY:-280,
    targetY:165,

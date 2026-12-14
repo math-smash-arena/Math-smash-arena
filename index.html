@@ -166,9 +166,7 @@ function abilityOne(){
  plusAttack={
    // Le signe tombe du côté opposé à Steve pour que son extrémité
    // ne le touche pas. L'ennemi reste sous la branche basse du ×.
-   x:Math.max(215,Math.min(685,
-     enemy.x+(player.x<enemy.x?150:-150)
-   )),
+   x:enemy.x+(player.x<enemy.x?150:-150),
    y:-280,
    startY:-280,
    targetY:165,

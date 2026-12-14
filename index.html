@@ -154,8 +154,12 @@ function abilityOne(){
  if(abilityCooldown>0 || gameOver || plusAttack)return;
  abilityCooldown=100;
  plusAttack={
-   // Le signe vise le centre de l'ennemi, pas Steve.
-   x:enemy.x+enemy.w/2,
+   // Le signe tombe du côté extérieur de l'ennemi,
+   // à l'opposé de Steve, pour ne pas recouvrir le joueur.
+   x:Math.max(180,Math.min(720,
+     enemy.x+enemy.w/2+
+     Math.sign(enemy.x+enemy.w/2-(player.x+player.w/2))*180
+   )),
    y:-40,
    startY:-40,
    targetY:enemy.y+enemy.h,

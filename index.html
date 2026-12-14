@@ -140,7 +140,7 @@ function abilityOne(){
  abilityCooldown=100;
  plusAttack={
    x:enemy.x+enemy.w/2,
-   y:enemy.y-120,
+   y:enemy.y-280,
    phase:0,
    timer:0
  };
@@ -248,21 +248,21 @@ function update(){
    plusAttack.timer++;
    plusAttack.x=enemy.x+enemy.w/2;
    if(plusAttack.phase===0){
-     plusAttack.y+=9;
-     if(plusAttack.y>=enemy.y+72){
-       plusAttack.y=enemy.y+72;
+     plusAttack.y+=18;
+     if(plusAttack.y>=enemy.y+enemy.h/2){
+       plusAttack.y=enemy.y+enemy.h/2;
        plusAttack.phase=1;
        plusAttack.timer=0;
      }
    }else if(plusAttack.phase===1){
-     if(plusAttack.timer>15){
+     if(plusAttack.timer>35){
        plusAttack.phase=2;
        plusAttack.timer=0;
      }
    }else if(plusAttack.phase===2){
      const hit={
-       x:plusAttack.x-95,y:plusAttack.y-105,
-       w:190,h:180
+       x:enemy.x-35,y:enemy.y-35,
+       w:enemy.w+70,h:enemy.h+70
      };
      if(enemy.alive && overlap(hit,enemy)){
        damageEnemy(20);
@@ -341,10 +341,28 @@ function draw(){
 
  if(plusAttack){
    ctx.save();
+   // Cage visible devant l'ennemi pendant qu'il est emprisonné.
+   if(plusAttack.phase>=1){
+     ctx.strokeStyle="#ffe13b";
+     ctx.lineWidth=12;
+     ctx.shadowColor="#ffe13b";
+     ctx.shadowBlur=22;
+     ctx.strokeRect(enemy.x-18,enemy.y-18,enemy.w+36,enemy.h+36);
+     ctx.beginPath();
+     ctx.moveTo(enemy.x-18,enemy.y+12);
+     ctx.lineTo(enemy.x+enemy.w+18,enemy.y+12);
+     ctx.moveTo(enemy.x-18,enemy.y+38);
+     ctx.lineTo(enemy.x+enemy.w+18,enemy.y+38);
+     ctx.stroke();
+   }
+   // Le signe est dessiné après les personnages : il passe au premier plan.
    ctx.translate(plusAttack.x,plusAttack.y);
    ctx.fillStyle="#ffe13b";
-   ctx.font="bold 180px Arial";
+   ctx.font="bold 500px Arial";
    ctx.textAlign="center";
+   ctx.textBaseline="middle";
+   ctx.shadowColor="#ffb300";
+   ctx.shadowBlur=28;
    ctx.fillText(plusAttack.phase===0?"+":"×",0,0);
    ctx.restore();
  }

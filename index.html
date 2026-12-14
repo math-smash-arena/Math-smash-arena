@@ -155,16 +155,14 @@ function attack(){
 function abilityOne(){
  if(abilityCooldown>0 || gameOver || plusAttack)return;
  abilityCooldown=100;
- // On mesure les limites visibles du caractère, pas sa largeur théorique.
- ctx.font="bold 500px Arial";
- const glyph=ctx.measureText("+");
+ // Le + est dessiné en géométrie vectorielle : sa taille et son contact
+ // avec le sol ne dépendent plus des métriques d'une police.
  plusAttack={
    // Le signe tombe juste devant l'ennemi, côté Steve.
    x:Math.max(250,Math.min(650,enemy.x-90)),
-   // On anime la ligne de base : le bas visible du + arrive sur y=415.
-   baselineY:-glyph.actualBoundingBoxAscent-30,
-   startBaseline:-glyph.actualBoundingBoxAscent-30,
-   targetBaseline:415-glyph.actualBoundingBoxDescent,
+   y:-280,
+   startY:-280,
+   targetY:165,
    phase:0,
    phaseStart:performance.now(),
    hitDone:false
@@ -290,8 +288,8 @@ function update(){
      const progress=Math.min(1,elapsed/2200);
      // Accélération progressive : le + prend de la vitesse en tombant.
      const fallProgress=progress*progress;
-     plusAttack.baselineY=plusAttack.startBaseline+
-       (plusAttack.targetBaseline-plusAttack.startBaseline)*fallProgress;
+     plusAttack.y=plusAttack.startY+
+       (plusAttack.targetY-plusAttack.startY)*fallProgress;
      if(progress>=1){
        plusAttack.phase=1;
        plusAttack.phaseStart=now;
@@ -379,40 +377,33 @@ function draw(){
 
  if(plusAttack){
    ctx.save();
-   // Le même + tombe jusqu'au sol puis pivote réellement de 45° vers la droite.
+   // Le + est formé de deux rectangles de 500 px.
+   // On calcule sa vraie hauteur après rotation à partir des deux barres,
+   // au lieu de prendre les coins vides du rectangle englobant du caractère.
    ctx.fillStyle="#ffe13b";
-   ctx.font="bold 500px Arial";
-   ctx.textAlign="center";
-   ctx.textBaseline="alphabetic";
    ctx.shadowColor="#ffb300";
    ctx.shadowBlur=28;
-   const glyph=ctx.measureText("+");
-   // Limites réelles du glyphe par rapport à son point de dessin.
-   const left=-glyph.actualBoundingBoxLeft;
-   const right=glyph.actualBoundingBoxRight;
-   const top=-glyph.actualBoundingBoxAscent;
-   const bottom=glyph.actualBoundingBoxDescent;
-   // La rotation commence après la chute et dure 2 secondes.
+   const half=250;
+   const bar=110;
    const rotationTime=plusAttack.phase===1
      ? Math.min(1,(performance.now()-plusAttack.phaseStart)/2000)
      : plusAttack.phase===2?1:0;
    const turnProgress=rotationTime*rotationTime*(3-2*rotationTime);
    const angle=turnProgress*Math.PI/4;
-   // On calcule le point le plus bas du caractère après rotation.
-   // La largeur d'avance de la police n'est pas la largeur visible du signe.
    const sin=Math.sin(angle), cos=Math.cos(angle);
-   const corners=[
-     left*sin+top*cos, right*sin+top*cos,
-     left*sin+bottom*cos, right*sin+bottom*cos
-   ];
-   const lowestOffset=Math.max(...corners);
-   const baselineY=plusAttack.phase===0
-     ? plusAttack.baselineY
+   // Support vertical maximal des deux barres du signe +.
+   const lowestOffset=Math.max(
+     half*cos+(bar/2)*sin,
+     half*sin+(bar/2)*cos
+   );
+   const centerY=plusAttack.phase===0
+     ? plusAttack.y
      : 415-lowestOffset;
-   ctx.translate(plusAttack.x,baselineY);
+   ctx.translate(plusAttack.x,centerY);
    ctx.rotate(angle);
-   ctx.fillText("+",0,0);
-   // Onde d'explosion animée pendant les 2 secondes finales.
+   ctx.fillRect(-bar/2,-half,bar,half*2);
+   ctx.fillRect(-half,-bar/2,half*2,bar);
+      // Onde d'explosion animée pendant les 2 secondes finales.
    if(plusAttack.phase===2){
      const progress=Math.min(1,(performance.now()-plusAttack.phaseStart)/2000);
      ctx.beginPath();

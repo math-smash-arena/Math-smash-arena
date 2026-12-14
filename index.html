@@ -347,7 +347,7 @@ function draw(){
    // Le signe × géant représente directement l'emprisonnement.
    // Le signe passe devant les personnages ; sa pointe basse rejoint Steve.
    ctx.fillStyle="#ffe13b";
-   ctx.font="bold 500px Arial";
+   ctx.font="bold 620px Arial";
    ctx.textAlign="center";
    ctx.textBaseline="alphabetic";
    ctx.shadowColor="#ffb300";
@@ -365,6 +365,10 @@ function draw(){
      ctx.stroke();
    }
    ctx.restore();
+   // Pendant l'emprisonnement, l'ennemi reste visible devant le ×.
+   if(plusAttack.phase===1 && enemy.alive){
+     drawFighter(enemy,"#d44c4c","ENNEMI");
+   }
  }
 
  if(gameOver || !enemy.alive){

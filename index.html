@@ -344,20 +344,7 @@ function draw(){
 
  if(plusAttack){
    ctx.save();
-   // Cage devant l'ennemi pendant l'emprisonnement et l'explosion.
-   if(plusAttack.phase>=1){
-     ctx.strokeStyle="#ffe13b";
-     ctx.lineWidth=12;
-     ctx.shadowColor="#ffe13b";
-     ctx.shadowBlur=22;
-     ctx.strokeRect(enemy.x-18,enemy.y-18,enemy.w+36,enemy.h+36);
-     ctx.beginPath();
-     ctx.moveTo(enemy.x-18,enemy.y+12);
-     ctx.lineTo(enemy.x+enemy.w+18,enemy.y+12);
-     ctx.moveTo(enemy.x-18,enemy.y+38);
-     ctx.lineTo(enemy.x+enemy.w+18,enemy.y+38);
-     ctx.stroke();
-   }
+   // Le signe × géant représente directement l'emprisonnement.
    // Le signe passe devant les personnages ; sa pointe basse rejoint Steve.
    ctx.fillStyle="#ffe13b";
    ctx.font="bold 500px Arial";

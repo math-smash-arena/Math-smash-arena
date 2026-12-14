@@ -139,8 +139,8 @@ function abilityOne(){
  if(abilityCooldown>0 || gameOver || plusAttack)return;
  abilityCooldown=100;
  plusAttack={
-   x:player.x+player.face*30,
-   y:player.y-15,
+   x:enemy.x+enemy.w/2,
+   y:enemy.y+enemy.h/2,
    phase:0,
    timer:0
  };
@@ -246,8 +246,9 @@ function update(){
  // puis piège et frappe l'ennemi.
  if(plusAttack){
    plusAttack.timer++;
+   plusAttack.x=enemy.x+enemy.w/2;
+   plusAttack.y=enemy.y+enemy.h/2;
    if(plusAttack.phase===0){
-     plusAttack.y+=5;
      if(plusAttack.timer>20){
        plusAttack.phase=1;
        plusAttack.timer=0;
@@ -259,8 +260,8 @@ function update(){
      }
    }else if(plusAttack.phase===2){
      const hit={
-       x:plusAttack.x-30,y:plusAttack.y-10,
-       w:100,h:90
+       x:plusAttack.x-65,y:plusAttack.y-65,
+       w:130,h:130
      };
      if(enemy.alive && overlap(hit,enemy)){
        damageEnemy(20);
@@ -341,7 +342,7 @@ function draw(){
    ctx.save();
    ctx.translate(plusAttack.x,plusAttack.y);
    ctx.fillStyle="#ffe13b";
-   ctx.font="bold 60px Arial";
+   ctx.font="bold 110px Arial";
    ctx.textAlign="center";
    ctx.fillText(plusAttack.phase===0?"+":"×",0,0);
    ctx.restore();

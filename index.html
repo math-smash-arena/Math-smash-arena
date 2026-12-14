@@ -154,7 +154,7 @@ function abilityOne(){
  if(abilityCooldown>0 || gameOver || plusAttack)return;
  abilityCooldown=100;
  // Mesure réelle du gros signe pour placer son centre correctement.
- ctx.font="bold 620px Arial";
+ ctx.font="bold 500px Arial";
  const glyph=ctx.measureText("+");
  const halfH=(glyph.actualBoundingBoxAscent+glyph.actualBoundingBoxDescent)/2;
  plusAttack={
@@ -367,7 +367,7 @@ function draw(){
    ctx.save();
    // Le même + tombe jusqu'au sol puis pivote réellement de 45° vers la droite.
    ctx.fillStyle="#ffe13b";
-   ctx.font="bold 620px Arial";
+   ctx.font="bold 500px Arial";
    ctx.textAlign="center";
    ctx.textBaseline="alphabetic";
    ctx.shadowColor="#ffb300";

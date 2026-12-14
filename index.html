@@ -85,7 +85,9 @@ const player={
 };
 
 const enemy={
- x:700,y:300,w:42,h:65,
+ // L'ennemi commence debout sur la plateforme de droite.
+ x:700,y:250,w:42,h:65,
+ vx:0,vy:0,grounded:false,
  hp:100,alive:true
 };
 
@@ -257,6 +259,11 @@ function update(){
 
  if(attackCooldown>0)attackCooldown--;
  if(abilityCooldown>0)abilityCooldown--;
+
+ // L'ennemi subit lui aussi la gravité et atterrit sur les plateformes.
+ if(enemy.alive && !plusAttack){
+   moveFighter(enemy);
+ }
 
  // L'ennemi avance vers Steve.
  if(enemy.alive && !enemyCopy && !plusAttack){

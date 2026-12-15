@@ -119,6 +119,37 @@ function overlap(a,b){
         a.y<b.y+b.h && a.y+a.h>b.y;
 }
 
+// Collision précise entre Steve et l'une des deux barres tournées du ×.
+function overlapsRotatedBar(p,cx,cy,halfW,halfH,angle){
+ const c=Math.cos(angle),s=Math.sin(angle);
+ const axes=[[1,0],[0,1],[c,s],[-s,c]];
+ const dx=p.x+p.w/2-cx,dy=p.y+p.h/2-cy;
+ for(const [ax,ay] of axes){
+   const distance=Math.abs(dx*ax+dy*ay);
+   const playerRadius=Math.abs(ax)*p.w/2+Math.abs(ay)*p.h/2;
+   const barRadius=Math.abs(ax*c+ay*s)*halfW+
+                   Math.abs(-ax*s+ay*c)*halfH;
+   if(distance>=playerRadius+barRadius)return false;
+ }
+ return true;
+}
+
+function playerHitsCross(){
+ if(!plusAttack)return false;
+ const half=250,bar=110;
+ const rotationTime=plusAttack.phase===1
+   ?Math.min(1,(performance.now()-plusAttack.phaseStart)/2000)
+   :plusAttack.phase===2?1:0;
+ const t=rotationTime*rotationTime*(3-2*rotationTime);
+ const angle=t*Math.PI/4;
+ const sin=Math.sin(angle),cos=Math.cos(angle);
+ const lowestOffset=Math.max(half*cos+(bar/2)*sin,
+                             half*sin+(bar/2)*cos);
+ const centerY=plusAttack.phase===0?plusAttack.y:415-lowestOffset;
+ return overlapsRotatedBar(player,plusAttack.x,centerY,bar/2,half,angle) ||
+        overlapsRotatedBar(player,plusAttack.x,centerY,half,bar/2,angle);
+}
+
 function damageEnemy(amount){
  if(enemy.hp<=0)return;
  enemy.hp=Math.max(0,enemy.hp-amount);
@@ -208,10 +239,10 @@ function bindButton(id,down,up){
  });
 }
 
-bindButton("left",()=>{if(!plusAttack)keys.left=true;},()=>keys.left=false);
-bindButton("right",()=>{if(!plusAttack)keys.right=true;},()=>keys.right=false);
+bindButton("left",()=>{keys.left=true;},()=>keys.left=false);
+bindButton("right",()=>{keys.right=true;},()=>keys.right=false);
 bindButton("jump",()=>{
- if(player.grounded && !gameOver && !plusAttack){
+ if(player.grounded && !gameOver){
    player.vy=-12;player.grounded=false;
  }
 });
@@ -220,9 +251,9 @@ document.getElementById("ability1").onclick=abilityOne;
 document.getElementById("ability2").onclick=abilityTwo;
 
 document.addEventListener("keydown",e=>{
- if(!plusAttack && (e.key==="ArrowLeft" || e.key==="q"))keys.left=true;
- if(!plusAttack && (e.key==="ArrowRight" || e.key==="d"))keys.right=true;
- if(e.key===" " && player.grounded && !plusAttack){
+ if(e.key==="ArrowLeft" || e.key==="q")keys.left=true;
+ if(e.key==="ArrowRight" || e.key==="d")keys.right=true;
+ if(e.key===" " && player.grounded){
    player.vy=-12;player.grounded=false;
  }
  if(e.key==="j")attack();
@@ -255,12 +286,18 @@ function update(){
  if(gameOver)return;
 
  player.vx=0;
- // Steve reste immobile pendant la capacité 1 pour garder le signe aligné.
- if(!plusAttack){
-   if(keys.left){player.vx=-4;player.face=-1;}
-   if(keys.right){player.vx=4;player.face=1;}
-   player.x+=player.vx;
-   moveFighter(player);
+ // Steve peut bouger pendant la capacité, mais le × est un obstacle solide.
+ if(keys.left){player.vx=-4;player.face=-1;}
+ if(keys.right){player.vx=4;player.face=1;}
+ const oldX=player.x;
+ player.x=Math.max(0,Math.min(900-player.w,player.x+player.vx));
+ if(playerHitsCross())player.x=oldX;
+ const oldY=player.y;
+ moveFighter(player);
+ if(playerHitsCross()){
+   player.y=oldY;
+   player.vy=0;
+   player.grounded=true;
  }
 
  if(attackCooldown>0)attackCooldown--;
@@ -292,8 +329,6 @@ function update(){
 
  // Chaque étape de la capacité dure au minimum 2 secondes.
  if(plusAttack){
-   keys.left=false;
-   keys.right=false;
    const now=performance.now();
    const elapsed=now-plusAttack.phaseStart;
    if(plusAttack.phase===0){
@@ -312,7 +347,7 @@ function update(){
        plusAttack.phase=2;
        plusAttack.phaseStart=now;
        if(enemy.alive && !plusAttack.hitDone){
-         damageEnemy(20);
+         damageEnemy(10);
          plusAttack.hitDone=true;
        }
        message("× EXPLOSION !");

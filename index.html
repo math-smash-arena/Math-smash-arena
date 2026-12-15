@@ -418,53 +418,73 @@ function draw(){
    ctx.fillRect(-half,-bar/2,half*2,bar);
    ctx.restore();
 
-   // Explosion visible : flash central, étoile de flammes, anneau et étincelles.
+   // Le × lui-même explose : le souffle part du centre exact du signe.
    if(plusAttack.phase===2){
      const progress=Math.min(1,(performance.now()-plusAttack.phaseStart)/2000);
-     const cx=enemy.x+enemy.w/2;
-     const cy=enemy.y+enemy.h/2;
-     const radius=18+progress*112;
      const fade=1-progress;
+     const cx=plusAttack.x;
+     const cy=centerY;
+     const radius=35+progress*245;
 
      ctx.save();
-     ctx.globalAlpha=fade;
      ctx.translate(cx,cy);
+     ctx.globalCompositeOperation="lighter";
 
-     // Éclat irrégulier orange et jaune.
-     ctx.beginPath();
-     for(let i=0;i<24;i++){
-       const a=(i/24)*Math.PI*2;
-       const r=i%2===0?radius:radius*(0.48+0.08*Math.sin(i*2));
-       const px=Math.cos(a)*r;
-       const py=Math.sin(a)*r;
-       if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);
-     }
-     ctx.closePath();
-     const blast=ctx.createRadialGradient(0,0,5,0,0,radius);
-     blast.addColorStop(0,"#fffde7");
-     blast.addColorStop(0.28,"#fff176");
-     blast.addColorStop(0.68,"#ff8f00");
-     blast.addColorStop(1,"#e53935");
+     // Grand flash blanc-jaune au cœur du ×, entouré de flammes.
+     const coreRadius=radius*(0.58+0.12*Math.sin(progress*18));
+     const blast=ctx.createRadialGradient(0,0,4,0,0,coreRadius);
+     blast.addColorStop(0,"rgba(255,255,235,0.98)");
+     blast.addColorStop(0.22,"rgba(255,245,120,0.96)");
+     blast.addColorStop(0.52,"rgba(255,125,20,0.88)");
+     blast.addColorStop(0.82,"rgba(230,35,10,0.48)");
+     blast.addColorStop(1,"rgba(180,15,0,0)");
+     ctx.globalAlpha=fade;
      ctx.fillStyle=blast;
-     ctx.shadowColor="#ff6d00";
-     ctx.shadowBlur=34;
+     ctx.shadowColor="#ff5a00";
+     ctx.shadowBlur=65;
+     ctx.beginPath();
+     ctx.arc(0,0,coreRadius,0,Math.PI*2);
      ctx.fill();
 
-     // Anneau de choc qui s'élargit.
-     ctx.beginPath();
-     ctx.arc(0,0,20+progress*125,0,Math.PI*2);
-     ctx.strokeStyle="#fff176";
-     ctx.lineWidth=12*(1-progress)+2;
-     ctx.shadowBlur=22;
-     ctx.stroke();
-
-     // Petites étincelles projetées autour de l'impact.
-     for(let i=0;i<12;i++){
-       const a=(i/12)*Math.PI*2+0.18;
-       const distance=radius*(0.72+0.18*Math.sin(i*7));
+     // Langues de feu irrégulières qui jaillissent dans toutes les directions.
+     for(let i=0;i<28;i++){
+       const a=i/28*Math.PI*2;
+       const inner=radius*0.28;
+       const outer=radius*(0.78+0.18*Math.sin(i*12.7));
+       const width=10+12*fade;
        ctx.beginPath();
-       ctx.arc(Math.cos(a)*distance,Math.sin(a)*distance,3+5*fade,0,Math.PI*2);
+       ctx.moveTo(Math.cos(a-0.045)*inner,Math.sin(a-0.045)*inner);
+       ctx.lineTo(Math.cos(a)*outer,Math.sin(a)*outer);
+       ctx.lineTo(Math.cos(a+0.045)*inner,Math.sin(a+0.045)*inner);
+       ctx.closePath();
+       ctx.fillStyle=i%3===0?"#fff176":i%3===1?"#ff6d00":"#e53935";
+       ctx.shadowBlur=24;
+       ctx.fill();
+     }
+
+     // Deux ondes de choc qui s'élargissent autour du signe.
+     for(let i=0;i<2;i++){
+       const ringProgress=Math.max(0,Math.min(1,progress*1.35-i*0.28));
+       ctx.beginPath();
+       ctx.arc(0,0,18+ringProgress*285,0,Math.PI*2);
+       ctx.globalAlpha=fade*(1-ringProgress*0.55);
+       ctx.strokeStyle=i===0?"#fff9c4":"#ff6d00";
+       ctx.lineWidth=(i===0?16:9)*(1-ringProgress)+2;
+       ctx.shadowBlur=30;
+       ctx.stroke();
+     }
+
+     // Débris lumineux projetés depuis le ×.
+     for(let i=0;i<38;i++){
+       const a=i/38*Math.PI*2+0.13;
+       const travel=radius*(0.72+0.22*Math.sin(i*8.3));
+       const x=Math.cos(a)*travel;
+       const y=Math.sin(a)*travel;
+       ctx.globalAlpha=fade*(0.55+0.45*Math.sin(i*4+progress*9)**2);
        ctx.fillStyle=i%3===0?"#fffde7":i%3===1?"#ffeb3b":"#ff5722";
+       ctx.shadowBlur=18;
+       ctx.beginPath();
+       ctx.arc(x,y,3+7*fade,0,Math.PI*2);
        ctx.fill();
      }
      ctx.restore();

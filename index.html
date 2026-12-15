@@ -453,7 +453,7 @@ function draw(){
        gradient.addColorStop(1,colors[3]);
        ctx.fillStyle=gradient;
        ctx.shadowColor=colors[2];
-       ctx.shadowBlur=48;
+       ctx.shadowBlur=18;
        ctx.fill();
      };
 
@@ -471,8 +471,8 @@ function draw(){
      ]);
 
      // Longues pointes de feu projetées vers l'extérieur.
-     for(let i=0;i<34;i++){
-       const a=i/34*Math.PI*2+0.07*Math.sin(i*3);
+     for(let i=0;i<24;i++){
+       const a=i/24*Math.PI*2+0.07*Math.sin(i*3);
        const inner=radius*(0.24+0.05*Math.sin(i*4.1));
        const outer=radius*(0.82+0.20*Math.sin(i*7.7+1.3));
        const side=0.035+0.018*Math.sin(i*5.2);
@@ -483,7 +483,7 @@ function draw(){
        ctx.lineTo(Math.cos(a+side)*inner,Math.sin(a+side)*inner);
        ctx.closePath();
        ctx.fillStyle=i%4===0?"#fffde7":i%4===1?"#fff176":i%4===2?"#ff6d00":"#e53935";
-       ctx.shadowBlur=26;
+       ctx.shadowBlur=8;
        ctx.fill();
      }
 
@@ -491,8 +491,8 @@ function draw(){
      const wave=radius*1.08;
      ctx.globalAlpha=fade*0.9;
      ctx.beginPath();
-     for(let i=0;i<72;i++){
-       const a=i/72*Math.PI*2;
+     for(let i=0;i<48;i++){
+       const a=i/48*Math.PI*2;
        const wobble=1+0.12*Math.sin(i*2.8+progress*5)+0.06*Math.cos(i*5.7);
        const x=Math.cos(a)*wave*wobble*1.2;
        const y=Math.sin(a)*wave*wobble*0.78;
@@ -502,18 +502,18 @@ function draw(){
      ctx.strokeStyle="#fff4b0";
      ctx.lineWidth=18*(1-progress)+3;
      ctx.shadowColor="#ff6d00";
-     ctx.shadowBlur=35;
+     ctx.shadowBlur=12;
      ctx.stroke();
 
      // Débris lumineux rapides, dispersés sur toute la zone de l'impact.
-     for(let i=0;i<52;i++){
-       const a=i/52*Math.PI*2+0.13;
+     for(let i=0;i<28;i++){
+       const a=i/28*Math.PI*2+0.13;
        const travel=radius*(0.55+0.48*Math.sin(i*8.3+1)**2);
        const x=Math.cos(a)*travel*1.18;
        const y=Math.sin(a)*travel*0.84;
        ctx.globalAlpha=fade*(0.55+0.45*Math.sin(i*4+progress*9)**2);
        ctx.fillStyle=i%3===0?"#fffde7":i%3===1?"#ffeb3b":"#ff5722";
-       ctx.shadowBlur=20;
+       ctx.shadowBlur=6;
        ctx.beginPath();
        ctx.arc(x,y,3+8*fade,0,Math.PI*2);
        ctx.fill();
